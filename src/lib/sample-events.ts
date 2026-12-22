@@ -1,5 +1,5 @@
-// Sample events for local development, in the shape Ticket Tailor's API returns.
-// Never used in production: see getEvents in ticket-tailor.ts.
+// Sample events, in the shape Ticket Tailor's API returns. Shown whenever
+// TICKET_TAILOR_API_KEY is not set: see getEvents in ticket-tailor.ts.
 import type { ApiEvent, ApiTicketType } from "./events";
 
 const DAY = 86400;

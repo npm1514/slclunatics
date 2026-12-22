@@ -74,12 +74,8 @@ export async function getEvents(): Promise<EventsResult> {
   const now = Math.floor(Date.now() / 1000);
   const apiKey = process.env.TICKET_TAILOR_API_KEY;
   if (!apiKey) {
-    // Only `next dev` gets samples. The live site must never offer made-up events.
-    if (process.env.NODE_ENV === "development") {
-      return { ok: true, events: prepare(sampleEvents(now), now), sample: true };
-    }
-    console.warn("TICKET_TAILOR_API_KEY is not set; showing the Ticket Tailor widget instead.");
-    return { ok: false };
+    // Until a key is set, every environment shows the labeled sample events.
+    return { ok: true, events: prepare(sampleEvents(now), now), sample: true };
   }
 
   try {
