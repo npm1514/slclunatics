@@ -103,6 +103,15 @@ a {
   padding-block: clamp(3rem, 8vw, 6rem) 0;
 }
 
+/* A rule between neighboring sections, drawn inside the page margins. It is a
+   background rather than an element, so it never joins a section's grid. */
+.section + .section,
+.next-events + .section {
+  margin-top: clamp(3rem, 8vw, 6rem);
+  background: linear-gradient(var(--line), var(--line)) var(--gap) 0 / calc(100% - 2 * var(--gap)) 1px
+    no-repeat;
+}
+
 .lede {
   margin-top: 1rem;
   font-size: 1.1875rem;
@@ -262,6 +271,15 @@ a {
   font-size: 1.1875rem;
 }
 
+.hero .hero-name {
+  margin: 0 0 1rem;
+  color: var(--orchid);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
 .hero .button {
   margin-top: 1.75rem;
 }
@@ -298,8 +316,10 @@ a {
 
 .first-time {
   display: grid;
-  grid-template-columns: 1fr 1.3fr;
+  grid-template-columns: minmax(0, 40rem) auto;
+  justify-content: space-between;
   gap: var(--gap);
+  column-gap: clamp(2rem, 6vw, 6rem);
   align-items: center;
 }
 
@@ -307,11 +327,14 @@ a {
   margin-top: 1rem;
 }
 
+/* The video was shot vertically, so the frame matches its 9:16 shape. */
 .video iframe {
   display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
+  height: min(60vh, 360px);
+  width: auto;
+  aspect-ratio: 9 / 16;
   border: 0;
+  border-radius: 0.5rem;
   background: var(--ink-raised);
 }
 
@@ -319,8 +342,7 @@ a {
   display: grid;
   grid-template-columns: 1.2fr 1.2fr 0.8fr;
   gap: var(--gap);
-  padding-block: var(--gap);
-  border-block: 1px solid var(--line);
+  margin-top: 2rem;
 }
 
 .quotes blockquote {
@@ -344,6 +366,10 @@ a {
   align-items: baseline;
   padding-block: 1.5rem;
   border-top: 1px solid var(--line);
+}
+
+.role-list li:first-child {
+  border-top: 0;
 }
 
 .role-list a {
@@ -744,6 +770,12 @@ main:has(> .page) + .newsletter {
   .first-time,
   .newsletter-inner {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .video iframe {
+    width: min(100%, 360px);
+    height: auto;
+    margin-inline: auto;
   }
 
   .role-page > img {

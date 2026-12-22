@@ -49,6 +49,7 @@ export default async function HomePage() {
           sizes="100vw"
         />
         <div className="wrap hero-copy">
+          <p className="hero-name">SLC Lunatics</p>
           <h1>Where art meets imagination under the moon</h1>
           <p>
             We&rsquo;re a Salt Lake City collective that throws immersive parties, open mics and
@@ -110,7 +111,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="wrap section" aria-label="What guests say">
+      <section className="wrap section" aria-labelledby="quotes-title">
+        <h2 id="quotes-title">What the people are saying&hellip;</h2>
         <ul className="quotes">
           {quotes.map((quote) => (
             <li key={quote.by}>
