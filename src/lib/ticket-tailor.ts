@@ -66,7 +66,10 @@ function prepare(events: ApiEvent[], now: number): LunaticEvent[] {
 
 export async function getEvents(): Promise<EventsResult> {
   "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 3600 });
+  // The server refetches every minute. Browsers may reuse a list for 5 minutes, the
+  // shortest time Next.js accepts for prefetching it ahead of a click. Checkout
+  // always shows live availability, so a slightly old list can't oversell.
+  cacheLife({ stale: 300, revalidate: 60, expire: 3600 });
 
   const now = Math.floor(Date.now() / 1000);
   const apiKey = process.env.TICKET_TAILOR_API_KEY;

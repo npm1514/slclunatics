@@ -5,6 +5,10 @@ import { notFound } from "next/navigation";
 import { ContributorForm } from "@/components/contributor-form";
 import { isRole, roleInfo, roles } from "@/lib/contributors";
 
+// The whole page depends on the role, so there is no shared part to prefetch. Each
+// role page is prerendered at build time, so loading it is still quick.
+export const instant = false;
+
 export function generateStaticParams() {
   return roles.map((role) => ({ role }));
 }

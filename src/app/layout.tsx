@@ -3,6 +3,7 @@ import { Limelight, Poppins } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { SocialLinks } from "@/components/social-links";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -20,7 +21,7 @@ export const viewport: Viewport = { themeColor: "#0d1719", colorScheme: "dark" }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <nav aria-label="Main">
             <Link href="/events">Events</Link>
             <Link href="/contribute">Contribute</Link>
-            <a href="#newsletter">Email list</a>
+            <a href="#newsletter">Email List</a>
           </nav>
         </header>
 
@@ -50,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <footer className="site-footer wrap">
           <p>SLC Lunatics, Salt Lake City, Utah</p>
-          <a href={site.facebook}>Facebook</a>
+          <SocialLinks />
         </footer>
       </body>
     </html>

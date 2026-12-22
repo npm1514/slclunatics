@@ -12,8 +12,8 @@ const gatherings = [
     alt: "A storyteller in a blue hat reading from a phone into a microphone",
   },
   {
-    name: "The Lucidverse",
-    text: "Our big parties. Each one is a world built for a single night, with performers, music and sets you can wander through. Dress for it.",
+    name: "Immersive Parties",
+    text: "Each party is a world built for a single night, with performers, music and sets you can wander through. Dress for it.",
     image: "/images/garden.jpg",
     alt: "Costumed guests among glowing props and bubbles at a night garden party",
   },
@@ -28,7 +28,7 @@ const gatherings = [
 const quotes = [
   { text: "It was my first one but I’ve been saying it’s the best party I’ve ever been to.", by: "Abby Smith" },
   {
-    text: "There’s always something to see, an artist to interact with, an audiovisual spectacle everywhere you look.",
+    text: "I love that it's an immersive journey to a new world. You'll find yourself interacting with cool art, immersing yourself into a new experience, all while vibing to great music.",
     by: "Nick Marucci",
   },
   { text: "Magical and vibrant.", by: "Sadie" },
