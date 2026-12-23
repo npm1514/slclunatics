@@ -40,18 +40,33 @@ async function fetchUpcoming(apiKey: string, nowUnix: number): Promise<ApiEvent[
   }
 }
 
+// Descriptions link to 630px copies of their photos, too small to fill the page.
+// The width is part of the address, and Ticket Tailor serves any size up to the original.
+function largerSizes(src = ""): { srcset?: string; sizes?: string } {
+  const match = /^(https:\/\/uploads\.tickettailorassets\.com\/c_limit,w_)\d+(\/\S+)$/.exec(src);
+  if (!match) return {};
+  const [, start, end] = match;
+  return {
+    srcset: [630, 1000, 1600].map((width) => `${start}${width}${end} ${width}w`).join(", "),
+    sizes: "(max-width: 76rem) 100vw, 71rem",
+  };
+}
+
 function cleanDescription(html: string | null): string | null {
   if (!html) return null;
   return sanitizeHtml(html, {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, "img"],
-    allowedAttributes: { a: ["href", "target", "rel"], img: ["src", "alt", "loading"] },
+    allowedAttributes: { a: ["href", "target", "rel"], img: ["src", "srcset", "sizes", "alt", "loading"] },
     allowedSchemes: ["https", "http", "mailto", "tel"],
     transformTags: {
       // The page title is the only h1, so headings in descriptions start at h3.
       h1: "h3",
       h2: "h3",
       a: sanitizeHtml.simpleTransform("a", { target: "_blank", rel: "noopener noreferrer" }),
-      img: sanitizeHtml.simpleTransform("img", { loading: "lazy" }),
+      img: (tagName, attribs) => ({
+        tagName,
+        attribs: { ...attribs, ...largerSizes(attribs.src), loading: "lazy" },
+      }),
     },
   });
 }

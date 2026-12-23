@@ -550,6 +550,22 @@ a {
   max-width: none;
 }
 
+/* Fills the page width; tall photos are trimmed, mostly from the bottom, which
+   keeps people's faces in view. */
+.prose img {
+  width: 100%;
+  max-height: 600px;
+  object-fit: cover;
+  object-position: 50% 26%;
+}
+
+/* Photos inside a list line up with the others, not with the bullet text. */
+.prose li img {
+  width: calc(100% + 1.25rem);
+  max-width: none;
+  margin-left: -1.25rem;
+}
+
 .prose > * + * {
   margin-top: 1rem;
 }
