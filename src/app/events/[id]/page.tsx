@@ -64,63 +64,60 @@ async function EventDetails({ id }: { id: string }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: structuredData(event) }}
       />
-      <header className="event-header">
-        <div>
-          <h1>{event.name}</h1>
-          <dl className="event-facts">
+      <header className="event-details">
+        <h1>{event.name}</h1>
+        <dl className="event-facts">
+          <div>
+            <dt>Date</dt>
+            <dd>
+              <time dateTime={event.startIso}>
+                {date.weekday}, {date.month} {date.day}, {date.year}
+              </time>
+            </dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>{event.timeRange}</dd>
+          </div>
+          <div>
+            <dt>Place</dt>
+            <dd>{event.venue}</dd>
+          </div>
+          {event.priceFrom && (
             <div>
-              <dt>Date</dt>
-              <dd>
-                <time dateTime={event.startIso}>
-                  {date.weekday}, {date.month} {date.day}, {date.year}
-                </time>
-              </dd>
+              <dt>Tickets</dt>
+              <dd>{event.priceFrom === "Free" ? "Free" : `From ${event.priceFrom}, fees included`}</dd>
             </div>
-            <div>
-              <dt>Time</dt>
-              <dd>{event.timeRange}</dd>
-            </div>
-            <div>
-              <dt>Place</dt>
-              <dd>{event.venue}</dd>
-            </div>
-            {event.priceFrom && (
-              <div>
-                <dt>Tickets</dt>
-                <dd>{event.priceFrom === "Free" ? "Free" : `From ${event.priceFrom}, fees included`}</dd>
-              </div>
-            )}
-          </dl>
-          {event.sale === "on_sale" ? (
-            <a href="#tickets" className="button">
-              Get tickets
-            </a>
-          ) : (
-            <p className="sale-status">{event.saleLabel}</p>
           )}
-        </div>
-        {event.image && (
-          // Ticket Tailor already serves these resized, from hosts that can change.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={event.image} alt="" className="event-image" />
+        </dl>
+        {event.sale === "on_sale" ? (
+          <a href="#tickets" className="button">
+            Get tickets
+          </a>
+        ) : (
+          <p className="sale-status">{event.saleLabel}</p>
         )}
       </header>
 
-      <div className={showCheckout ? "event-columns" : undefined}>
-        {showCheckout && (
-          <section id="tickets" aria-labelledby="tickets-title">
-            <h2 id="tickets-title">Tickets</h2>
-            <TicketWidget url={event.checkoutUrl} />
-          </section>
-        )}
-        {event.descriptionHtml && (
-          <section aria-labelledby="about-title">
-            <h2 id="about-title">About the night</h2>
-            {/* Sanitized in lib/ticket-tailor.ts */}
-            <div className="prose" dangerouslySetInnerHTML={{ __html: event.descriptionHtml }} />
-          </section>
-        )}
-      </div>
+      {event.image && (
+        // Ticket Tailor already serves these resized, from hosts that can change.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={event.image} alt="" className="event-image" />
+      )}
+
+      {event.descriptionHtml && (
+        <section aria-labelledby="about-title">
+          <h2 id="about-title">About the night</h2>
+          {/* Sanitized in lib/ticket-tailor.ts */}
+          <div className="prose" dangerouslySetInnerHTML={{ __html: event.descriptionHtml }} />
+        </section>
+      )}
+      {showCheckout && (
+        <section id="tickets" aria-labelledby="tickets-title">
+          <h2 id="tickets-title">Tickets</h2>
+          <TicketWidget url={event.checkoutUrl} />
+        </section>
+      )}
     </article>
   );
 }

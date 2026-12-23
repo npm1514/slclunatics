@@ -10,6 +10,7 @@
   --orchid: #eeb0dc;
   --paper-ink: #1b1a17;
   --gap: clamp(1.25rem, 4vw, 2.5rem);
+  --section-space: 3.75rem;
 }
 
 *,
@@ -28,6 +29,15 @@ body {
   background: var(--ink);
   color: var(--bone);
   font: 400 1.0625rem/1.65 var(--font-body), sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+/* On short pages this fills the leftover height, which keeps the newsletter and
+   footer at the bottom of the window. */
+main {
+  flex: 1 0 auto;
 }
 
 h1,
@@ -96,18 +106,30 @@ a {
 }
 
 .page {
-  padding-block: 2rem 5rem;
+  padding-block: 2rem var(--section-space);
 }
 
 .section {
-  padding-block: clamp(3rem, 8vw, 6rem) 0;
+  padding-block: var(--section-space) 0;
+}
+
+/* Pages bring their own space above the newsletter. The newsletter can't add it
+   by checking what's in <main>: Next.js keeps the previous page there, hidden. */
+.section-last {
+  padding-bottom: var(--section-space);
 }
 
 /* A rule between neighboring sections, drawn inside the page margins. It is a
    background rather than an element, so it never joins a section's grid. */
 .section + .section,
 .next-events + .section {
-  margin-top: clamp(3rem, 8vw, 6rem);
+  margin-top: var(--section-space);
+}
+
+.next-events,
+.hero + .section,
+.section + .section,
+.next-events + .section {
   background: linear-gradient(var(--line), var(--line)) var(--gap) 0 / calc(100% - 2 * var(--gap)) 1px
     no-repeat;
 }
@@ -258,7 +280,7 @@ a {
 }
 
 .hero-copy {
-  padding-block: 8rem 6.5rem;
+  padding-block: 8rem var(--section-space);
 }
 
 .hero h1 {
@@ -288,7 +310,7 @@ a {
   position: relative;
   display: grid;
   gap: 1rem;
-  margin-top: -4rem;
+  padding-top: var(--section-space);
 }
 
 .gatherings {
@@ -484,18 +506,12 @@ a {
 
 /* Event page */
 
-.event-header {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: var(--gap);
-  align-items: center;
-}
-
 .event-image {
   width: 100%;
+  margin-top: 2.5rem;
 }
 
-.event-header h1 {
+.event-details h1 {
   font-size: clamp(2.25rem, 5vw, 3.5rem);
 }
 
@@ -517,15 +533,8 @@ a {
   font-weight: 600;
 }
 
-.event-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--gap);
-  align-items: start;
-}
-
 .event section {
-  margin-top: 3.5rem;
+  margin-top: var(--section-space);
   scroll-margin-top: 1rem;
 }
 
@@ -535,6 +544,10 @@ a {
 
 .prose {
   overflow-wrap: anywhere;
+}
+
+.prose p {
+  max-width: none;
 }
 
 .prose > * + * {
@@ -548,28 +561,32 @@ a {
 }
 
 .ticket-widget {
+  /* As wide as Ticket Tailor's form gets, so no blank panel shows around it. */
+  max-width: 700px;
   margin-top: 1rem;
-  padding: 1rem;
-  background: #fff;
-  color: var(--paper-ink);
 }
 
 /* Holds the space so the page doesn't jump when checkout loads. */
 .ticket-widget > div {
   min-height: 24rem;
+  overflow: hidden;
+  border-radius: 0.625rem;
+  background: #fff;
 }
 
 .ticket-widget iframe {
+  display: block;
   width: 100%;
   border: 0;
 }
 
 .ticket-widget p {
+  margin-top: 0.75rem;
   font-size: 0.9375rem;
 }
 
 .ticket-widget a {
-  color: var(--plum);
+  color: var(--orchid);
 }
 
 /* Contribute */
@@ -711,13 +728,7 @@ textarea {
 /* Newsletter */
 
 .newsletter {
-  margin-top: clamp(3rem, 8vw, 6rem);
   background: var(--plum);
-}
-
-.page + .newsletter,
-main:has(> .page) + .newsletter {
-  margin-top: 0;
 }
 
 .newsletter-inner {
@@ -765,7 +776,6 @@ main:has(> .page) + .newsletter {
 }
 
 @media (max-width: 56rem) {
-  .event-columns,
   .role-page,
   .first-time,
   .newsletter-inner {

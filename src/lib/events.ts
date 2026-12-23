@@ -7,6 +7,8 @@ export type ApiTicketType = {
   name: string;
   price: number;
   booking_fee: number | null;
+  /** How many are left. */
+  quantity?: number | null;
   status: "on_sale" | "sold_out" | "unavailable" | "hidden" | "admin_only" | "locked";
 };
 
@@ -63,14 +65,19 @@ export function isListed(event: ApiEvent, nowUnix: number): boolean {
   );
 }
 
+// Ticket Tailor leaves a type "on_sale" after its last ticket goes, with quantity 0.
+const isSoldOut = (t: ApiTicketType) =>
+  t.status === "sold_out" || (t.status === "on_sale" && t.quantity === 0);
+const isBuyable = (t: ApiTicketType) => t.status === "on_sale" && !isSoldOut(t);
+
 export function saleState(event: ApiEvent, nowUnix: number): SaleState {
   if (event.status === "sales_closed" || event.unavailable === "true") return "closed";
   if (event.tickets_unavailable_at && event.tickets_unavailable_at <= nowUnix) return "closed";
   if (event.tickets_available_at && event.tickets_available_at > nowUnix) return "not_yet";
 
   const types = event.ticket_types ?? [];
-  if (types.some((t) => t.status === "on_sale")) return "on_sale";
-  if (types.some((t) => t.status === "sold_out")) return "sold_out";
+  if (types.some(isBuyable)) return "on_sale";
+  if (types.some(isSoldOut)) return "sold_out";
   return event.tickets_available === "true" ? "on_sale" : "not_yet";
 }
 
@@ -84,7 +91,7 @@ const saleLabels: Record<SaleState, string> = {
 /** Lowest price on sale, fees included, so nobody is surprised at checkout. */
 export function lowestPrice(event: ApiEvent): string | null {
   const totals = (event.ticket_types ?? [])
-    .filter((t) => t.status === "on_sale")
+    .filter(isBuyable)
     .map((t) => t.price + (t.booking_fee ?? 0));
   if (totals.length === 0) return null;
 

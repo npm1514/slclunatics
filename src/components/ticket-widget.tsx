@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+type ResizedFrame = HTMLIFrameElement & { iFrameResizer?: { removeListeners(): void } };
+
 /** Ticket Tailor's official embed. Payment happens inside their frame. */
 export function TicketWidget({ url }: { url: string }) {
   const container = useRef<HTMLDivElement>(null);
@@ -27,7 +29,12 @@ export function TicketWidget({ url }: { url: string }) {
     widget.append(script);
     element.append(widget);
 
-    return () => element.replaceChildren();
+    return () => {
+      // Their script keeps a list of frames to resize, and warns about each one
+      // that has gone missing. This takes ours off the list before removing it.
+      element.querySelector<ResizedFrame>("iframe")?.iFrameResizer?.removeListeners();
+      element.replaceChildren();
+    };
   }, [url]);
 
   return (

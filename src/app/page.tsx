@@ -64,7 +64,8 @@ export default async function HomePage() {
       </section>
 
       {next && (
-        <section className="wrap next-events" aria-label="Upcoming events">
+        <section className="wrap next-events" aria-labelledby="events-title">
+          <h2 id="events-title">Upcoming Events</h2>
           <EventTicket event={next} label="Next event" />
           {later.slice(0, 2).map((event) => (
             <EventTicket key={event.id} event={event} />
@@ -123,7 +124,7 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <section className="wrap section">
+      <section className="wrap section section-last">
         <h2>Make it with us</h2>
         <ul className="role-list">
           {roles.map((role) => (

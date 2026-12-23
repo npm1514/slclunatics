@@ -69,6 +69,14 @@ test("lowest price includes fees and skips tickets that can't be bought", () => 
   );
 });
 
+test("tickets with none left count as sold out, even while marked on sale", () => {
+  const gone = { name: "Pre-Sales", price: 3600, booking_fee: 225, status: "on_sale", quantity: 0 } as const;
+  const left = { name: "GA", price: 4600, booking_fee: 275, status: "on_sale", quantity: 996 } as const;
+  assert.equal(lowestPrice(make({ ticket_types: [gone, left] })), "$48.75");
+  assert.equal(saleState(make({ ticket_types: [gone, left] }), now), "on_sale");
+  assert.equal(saleState(make({ ticket_types: [gone] }), now), "sold_out");
+});
+
 test("dates are shown in the event's own time zone", () => {
   const event = toEvent(make(), now);
   assert.deepEqual(event.date, { weekday: "Saturday", month: "Feb", day: "13", year: "2027" });
