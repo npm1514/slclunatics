@@ -1,6 +1,5 @@
 "use server";
 
-import { Resend } from "resend";
 import {
   applicationEmail,
   isEmail,
@@ -9,6 +8,7 @@ import {
   type Application,
   type FieldErrors,
 } from "@/lib/contributors";
+import { sendSignup } from "@/lib/mail";
 
 export type NewsletterState = { status: "idle" | "done" | "error"; message?: string; email?: string };
 
@@ -37,25 +37,12 @@ export async function joinNewsletter(
     return { status: "error", message: "Enter an email address like name@example.com.", email };
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.error("Newsletter signup failed: RESEND_API_KEY is not set.");
-    return { status: "error", message: FAILED, email };
-  }
-
-  const segment = process.env.RESEND_NEWSLETTER_SEGMENT_ID;
-  try {
-    const { error } = await new Resend(apiKey).contacts.create({
-      email,
-      unsubscribed: false,
-      ...(segment && { segments: [{ id: segment }] }),
-    });
-    if (!error || /already exists/i.test(error.message)) return done;
-    console.error("Newsletter signup failed:", error);
-  } catch (error) {
-    console.error("Newsletter signup failed:", error);
-  }
-  return { status: "error", message: FAILED, email };
+  const sent = await sendSignup({
+    subject: `New email list signup: ${email}`,
+    text: `${email} joined the email list.`,
+    from: email,
+  });
+  return sent ? done : { status: "error", message: FAILED, email };
 }
 
 export async function applyToContribute(
@@ -72,23 +59,6 @@ export async function applyToContribute(
     return { status: "error", attempt, message: "Check the highlighted fields.", errors, values };
   }
 
-  const { RESEND_API_KEY, EMAIL_FROM, CONTRIBUTOR_EMAIL_TO } = process.env;
-  if (!RESEND_API_KEY || !EMAIL_FROM || !CONTRIBUTOR_EMAIL_TO) {
-    console.error("Contributor signup failed: set RESEND_API_KEY, EMAIL_FROM and CONTRIBUTOR_EMAIL_TO.");
-    return { status: "error", attempt, message: FAILED, values };
-  }
-
-  try {
-    const { error } = await new Resend(RESEND_API_KEY).emails.send({
-      from: EMAIL_FROM,
-      to: CONTRIBUTOR_EMAIL_TO.split(",").map((address) => address.trim()),
-      replyTo: values.email,
-      ...applicationEmail(values),
-    });
-    if (!error) return { status: "done", attempt };
-    console.error("Contributor signup failed:", error);
-  } catch (error) {
-    console.error("Contributor signup failed:", error);
-  }
-  return { status: "error", attempt, message: FAILED, values };
+  const sent = await sendSignup({ ...applicationEmail(values), from: values.email });
+  return sent ? { status: "done", attempt } : { status: "error", attempt, message: FAILED, values };
 }

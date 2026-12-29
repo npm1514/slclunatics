@@ -1,6 +1,6 @@
 # SLC Lunatics
 
-Next.js site for slclunatics.com. Events and checkout come from Ticket Tailor. Signups go through Resend.
+Next.js site for slclunatics.com. Events and checkout come from Ticket Tailor. Signups are emailed to you through Gmail.
 
 ## Run it
 
@@ -36,5 +36,5 @@ Other commands: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`
   sample events. With a key, it shows your real events in the same list.
 - If a key is set but Ticket Tailor's API is down, the events page shows Ticket Tailor's own box
   office widget, so tickets can still be bought.
-- Contributor signups are emailed, not stored in a database. Newsletter signups become Resend contacts.
+- Email list and contributor signups are emailed to `SIGNUP_EMAIL_TO`. They are not stored anywhere else.
 - Old WordPress addresses such as `/artist-signup` redirect to the new pages.
